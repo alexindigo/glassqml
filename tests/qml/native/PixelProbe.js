@@ -53,3 +53,8 @@ function stddev(values) {
     const mean = sum(values) / values.length
     return Math.sqrt(sum(values.map(v => (v - mean) ** 2)) / values.length)
 }
+
+// Default pigment/tint and lifts, with no edge or adaptive contribution.
+function expectedFill(gray) {
+    return 0.25 * 255 + 0.75 * Math.min(255, gray + 0.035 * 255)
+}

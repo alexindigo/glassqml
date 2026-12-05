@@ -30,7 +30,7 @@ qt_add_qml_module(glassqml
         src/glasslogic.h src/glasslogic.cpp
         src/glasslogicsingleton.h src/glasslogicsingleton.cpp
         src/glassregiontracker.h src/glassregiontracker.cpp
-    QML_FILES qml/GlassLayer.qml qml/GlassMask.qml qml/GlassText.qml
+    QML_FILES qml/GlassLayer.qml qml/GlassMask.qml qml/GlassText.qml qml/GlassSurface.qml
 )
 qt_add_shaders(glassqml glassqml_shaders
     PREFIX "/qt/qml/GlassQml"
