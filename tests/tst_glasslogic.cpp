@@ -14,6 +14,40 @@ class TestGlassLogic : public QObject {
     Q_OBJECT
 
 private slots:
+    void glassDefaultMatchesProperty() {
+        for (int i = 0; i < static_cast<int>(Glass::Param::Count); ++i) {
+            const auto param = static_cast<Glass::Param>(i);
+            const auto *name = glassParamName(param);
+            QVERIFY(name);
+            const auto property =
+                Glass::staticMetaObject.property(Glass::staticMetaObject.indexOfProperty(name));
+            QVERIFY2(property.isValid(), name);
+            QCOMPARE(property.metaType(), glassDefault(param).metaType());
+            QVERIFY(property.isWritable());
+            QVERIFY(property.isResettable());
+            QVERIFY(property.isFinal());
+            QCOMPARE(property.notifySignal().name(), QByteArray(name) + "Changed");
+        }
+    }
+
+    void applyTypedValues() {
+        Glass glass;
+        QCOMPARE(glass.values().value("fallbackColor").metaType(), QMetaType::fromType<QColor>());
+        QVERIFY(!glass.fallbackColor().isValid());
+        QCOMPARE(glass.resolvedFallbackColor(), glass.tint());
+        QSignalSpy changed(&glass, &Glass::materialChanged);
+        QVERIFY(glass.apply({{"fallbackColor", QColor(Qt::blue)}, {"adaptiveMode", Glass::Edge}})
+                    .isEmpty());
+        QCOMPARE(changed.count(), 2);
+        QCOMPARE(glass.resolvedFallbackColor(), QColor(Qt::blue));
+        QCOMPARE(glass.adaptiveMode(), Glass::Edge);
+        QVERIFY(glass.apply({{"adaptiveMode", 1.2}}).isEmpty());
+        QCOMPARE(changed.count(), 2);
+        glass.resetFallbackColor();
+        QCOMPARE(glass.resolvedFallbackColor(), glass.tint());
+        QCOMPARE(changed.count(), 3);
+    }
+
     void tintAndEdge() {
         const QColor pigment = QColor::fromRgbF(0.24, 0.48, 0.8, 0.9);
         const QColor alpha = QColor::fromRgbF(0.24, 0.48, 0.8, 0.25);

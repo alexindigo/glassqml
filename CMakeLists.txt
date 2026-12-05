@@ -25,7 +25,7 @@ qt_add_qml_module(glassqml
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/GlassQml
     PLUGIN_TARGET glassqmlplugin
     SOURCES
-        src/glass.h
+        src/glass.h src/glass.cpp
         src/glasslogic.h src/glasslogic.cpp
         src/glasslogicsingleton.h src/glasslogicsingleton.cpp
 )
@@ -39,5 +39,9 @@ if(BUILD_TEST_MODE)
     target_link_libraries(tst_glasslogic PRIVATE glassqml Qt6::Test)
     add_test(NAME tst_glasslogic COMMAND tst_glasslogic)
     set_tests_properties(tst_glasslogic PROPERTIES LABELS headless
+        FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
+    add_test(NAME tst_qml_headless COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
+        -import ${CMAKE_CURRENT_BINARY_DIR} -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml/headless)
+    set_tests_properties(tst_qml_headless PROPERTIES LABELS headless
         FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
 endif()
