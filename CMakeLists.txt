@@ -56,3 +56,7 @@ if(BUILD_TEST_MODE)
     set_tests_properties(tst_qml_native PROPERTIES LABELS native
         FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
 endif()
+
+if(GLASSQML_BUILD_PLAYGROUND)
+    add_subdirectory(examples/playground)
+endif()

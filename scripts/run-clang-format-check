@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 shopt -s nullglob
-files=(src/*.cpp src/*.h tests/*.cpp examples/playground/*.cpp examples/playground/*.h)
+files=(src/*.cpp src/*.h tests/*.cpp examples/playground/*.cpp examples/playground/*.h examples/playground/tests/*.cpp)
 for f in "${files[@]}"; do
     [[ $f =~ \.(cpp|h)$ ]] || { echo "ERROR: non-C++ file: $f" >&2; exit 2; }
 done
