@@ -3,10 +3,13 @@
 #include "glasslogic.h"
 #include "glasslogicsingleton.h"
 
+#include <QQmlComponent>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QQmlEngine>
 #include <QtTest>
+
+#include <memory>
 
 using namespace GlassLogic;
 
@@ -55,14 +58,23 @@ private slots:
         QCOMPARE(edgeTint(pigment, 0.25), alpha);
         const QColor white = QColor::fromRgbF(1, 1, 1, 0.25);
         QCOMPARE(shadeTint(white, 1.0), white);
-        // QColor's HSV round trip can change sub-byte RGB even for factor 100.
+        // Use a typed QML color, as in the original material bindings.
         QQmlEngine engine;
-        engine.globalObject().setProperty("pigment", engine.toScriptValue(alpha));
-        QCOMPARE(shadeTint(alpha, 1.0),
-                 engine.evaluate("Qt.darker(pigment, 1.0)").toVariant().value<QColor>());
+        QQmlComponent reference(&engine);
+        reference.setData(R"qml(import QtQuick
+            Item {
+                required property color pigment
+                readonly property color neutral: Qt.darker(pigment, 1.0)
+                readonly property color shaded: Qt.darker(pigment, 1.4)
+            })qml",
+                          QUrl());
+        const std::unique_ptr<QObject> rendered(
+            reference.createWithInitialProperties({{"pigment", alpha}}));
+        QVERIFY2(rendered, qPrintable(reference.errorString()));
+        QCOMPARE(shadeTint(alpha, 1.0), rendered->property("neutral").value<QColor>());
         const QColor shaded = shadeTint(alpha, 1.40);
         QCOMPARE(shaded, alpha.darker(140));
-        QCOMPARE(shaded, engine.evaluate("Qt.darker(pigment, 1.4)").toVariant().value<QColor>());
+        QCOMPARE(shaded, rendered->property("shaded").value<QColor>());
         QCOMPARE(tint(pigment, 0.25, 1.40), shaded);
         QVERIFY(qAbs(shaded.alphaF() - 0.25) < 0.00002);
         QVERIFY(qAbs(shaded.redF() / shaded.blueF() - alpha.redF() / alpha.blueF()) < 0.01);

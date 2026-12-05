@@ -5,7 +5,7 @@ import QtQuick
 import GlassQml
 
 Item {
-    id: layer
+    id: renderGraph
 
     property Item backdrop: null
     property GlassBackdrop blurredBackdrop: null
@@ -13,21 +13,21 @@ Item {
     property real backdropScale: 1
     default property alias maskData: maskHolder.data
     readonly property alias maskHolder: maskHolder
-    readonly property Item sourceItem: layer.blurredBackdrop ? layer.blurredBackdrop.source : layer.backdrop
+    readonly property Item sourceItem: renderGraph.blurredBackdrop ? renderGraph.blurredBackdrop.source : renderGraph.backdrop
     readonly property int backdropStatus: tracker.status
     readonly property var gates: GlassLogic.gates({
-        frosted: layer.Glass.frosted, status: tracker.status, sharedBackdrop: layer.blurredBackdrop !== null,
-        blurRadius: layer.Glass.blurRadius, edgeOpacity: layer.Glass.edgeOpacity,
-        dropShadow: layer.Glass.dropShadow, shadowOpacity: layer.Glass.shadowOpacity,
-        mode: layer.Glass.adaptiveMode, weights: layer.Glass.adaptiveWeights,
-        shadowRadius: layer.Glass.shadowRadius, shadowOffsetY: layer.Glass.shadowOffsetY,
-        softwareRenderer: layer.GraphicsInfo.api === GraphicsInfo.Software
+        frosted: renderGraph.Glass.frosted, status: tracker.status, sharedBackdrop: renderGraph.blurredBackdrop !== null,
+        blurRadius: renderGraph.Glass.blurRadius, edgeOpacity: renderGraph.Glass.edgeOpacity,
+        dropShadow: renderGraph.Glass.dropShadow, shadowOpacity: renderGraph.Glass.shadowOpacity,
+        mode: renderGraph.Glass.adaptiveMode, weights: renderGraph.Glass.adaptiveWeights,
+        shadowRadius: renderGraph.Glass.shadowRadius, shadowOffsetY: renderGraph.Glass.shadowOffsetY,
+        softwareRenderer: renderGraph.GraphicsInfo.api === GraphicsInfo.Software
     })
-    readonly property bool materialActive: layer.gates.materialActive
+    readonly property bool materialActive: renderGraph.gates.materialActive
 
     function refreshBackdrop(): void {
-        if (layer.blurredBackdrop)
-            layer.blurredBackdrop.refresh()
+        if (renderGraph.blurredBackdrop)
+            renderGraph.blurredBackdrop.refresh()
         else
             sample.scheduleUpdate()
     }
@@ -35,24 +35,24 @@ Item {
     data: Item {
         id: crop
         anchors.fill: parent
-        anchors.margins: -layer.gates.renderPadding
+        anchors.margins: -renderGraph.gates.renderPadding
 
         GlassRegionTracker {
             id: tracker
             item: crop
-            backdrop: layer.sourceItem
-            region: layer.blurredBackdrop ? layer.blurredBackdrop.effectiveRegion : Qt.rect(0, 0, 0, 0)
+            backdrop: renderGraph.sourceItem
+            region: renderGraph.blurredBackdrop ? renderGraph.blurredBackdrop.effectiveRegion : Qt.rect(0, 0, 0, 0)
         }
 
         ShaderEffectSource {
             id: sample
             objectName: "glassBackdropSample"
             anchors.fill: parent
-            sourceItem: layer.gates.sampleBackdrop ? layer.backdrop : null
-            sourceRect: layer.gates.sampleBackdrop ? tracker.sourceRect : Qt.rect(0, 0, 0, 0)
-            live: layer.gates.sampleBackdrop && layer.backdropLive
+            sourceItem: renderGraph.gates.sampleBackdrop ? renderGraph.backdrop : null
+            sourceRect: renderGraph.gates.sampleBackdrop ? tracker.sourceRect : Qt.rect(0, 0, 0, 0)
+            live: renderGraph.gates.sampleBackdrop && renderGraph.backdropLive
             visible: false
-            textureSize: GlassLogic.textureSize(Qt.size(width, height), layer.Screen.devicePixelRatio, layer.backdropScale)
+            textureSize: GlassLogic.textureSize(Qt.size(width, height), renderGraph.Screen.devicePixelRatio, renderGraph.backdropScale)
             onSourceRectChanged: if (!live) scheduleUpdate()
             onSourceItemChanged: if (!live) scheduleUpdate()
         }
@@ -60,53 +60,53 @@ Item {
         GlassBlurPass {
             id: horizontalBlur
             source: sample
-            active: layer.gates.blurActive
-            extentUv: Qt.vector2d(layer.Glass.blurRadius / Math.max(1, width), 0)
+            active: renderGraph.gates.blurActive
+            extentUv: Qt.vector2d(renderGraph.Glass.blurRadius / Math.max(1, width), 0)
         }
 
         GlassBlurPass {
             id: verticalBlur
             source: horizontalBlur
-            active: layer.gates.blurActive
-            extentUv: Qt.vector2d(0, layer.Glass.blurRadius / Math.max(1, height))
+            active: renderGraph.gates.blurActive
+            extentUv: Qt.vector2d(0, renderGraph.Glass.blurRadius / Math.max(1, height))
         }
 
         GlassBlurPass {
             id: horizontalShadow
             source: mask
-            active: layer.gates.shadowActive
-            extentUv: Qt.vector2d(layer.Glass.shadowRadius / Math.max(1, width), 0)
+            active: renderGraph.gates.shadowActive
+            extentUv: Qt.vector2d(renderGraph.Glass.shadowRadius / Math.max(1, width), 0)
         }
 
         GlassBlurPass {
             id: verticalShadow
             source: horizontalShadow
-            active: layer.gates.shadowActive
-            extentUv: Qt.vector2d(0, layer.Glass.shadowRadius / Math.max(1, height))
+            active: renderGraph.gates.shadowActive
+            extentUv: Qt.vector2d(0, renderGraph.Glass.shadowRadius / Math.max(1, height))
         }
 
         ShaderEffect {
             objectName: "glassMaterial"
             anchors.fill: parent
-            visible: layer.materialActive
+            visible: renderGraph.materialActive
             property Item source: mask
-            property Item backdrop: layer.blurredBackdrop ? layer.blurredBackdrop.texture
-                : (layer.gates.blurActive ? verticalBlur : sample)
+            property Item backdrop: renderGraph.blurredBackdrop ? renderGraph.blurredBackdrop.texture
+                : (renderGraph.gates.blurActive ? verticalBlur : sample)
             property Item shadowMask: verticalShadow
-            property color tint: tracker.status === Glass.Ready ? layer.Glass.tint : layer.Glass.resolvedFallbackColor
-            property real saturationLift: layer.Glass.saturationLift
-            property real brightnessLift: layer.Glass.brightnessLift
-            property real hasBackdrop: (layer.gates.sampleBackdrop || (layer.blurredBackdrop && tracker.status === Glass.Ready)) ? 1 : 0
-            property vector2d edgeStep: GlassLogic.edgeSampleStep(layer.Glass.edgeWidth, crop.width, crop.height)
-            property color edgeTint: layer.Glass.edgeTint
-            property vector4d adaptiveWeights: layer.Glass.adaptiveWeights
-            property real adaptivePivot: layer.Glass.adaptivePivot
-            property real glassEnabled: layer.Glass.frosted ? 1 : 0
-            property real dropShadowEnabled: layer.Glass.dropShadow ? 1 : 0
-            property real dropShadowOpacity: layer.gates.dropShadowActive ? layer.Glass.shadowOpacity : 0
-            property real dropShadowAdaptive: (layer.Glass.adaptiveMode === Glass.Shadow || layer.Glass.adaptiveMode === Glass.EdgeShadow) ? 1 : 0
-            property vector2d shadowOffset: GlassLogic.shadowOffsetUv(layer.Glass.shadowOffsetY, crop.height)
-            property vector4d backdropUvRect: layer.blurredBackdrop ? tracker.uvRect : Qt.vector4d(0, 0, 1, 1)
+            property color tint: tracker.status === Glass.Ready ? renderGraph.Glass.tint : renderGraph.Glass.resolvedFallbackColor
+            property real saturationLift: renderGraph.Glass.saturationLift
+            property real brightnessLift: renderGraph.Glass.brightnessLift
+            property real hasBackdrop: (renderGraph.gates.sampleBackdrop || (renderGraph.blurredBackdrop && tracker.status === Glass.Ready)) ? 1 : 0
+            property vector2d edgeStep: GlassLogic.edgeSampleStep(renderGraph.Glass.edgeWidth, crop.width, crop.height)
+            property color edgeTint: renderGraph.Glass.edgeTint
+            property vector4d adaptiveWeights: renderGraph.Glass.adaptiveWeights
+            property real adaptivePivot: renderGraph.Glass.adaptivePivot
+            property real glassEnabled: renderGraph.Glass.frosted ? 1 : 0
+            property real dropShadowEnabled: renderGraph.Glass.dropShadow ? 1 : 0
+            property real dropShadowOpacity: renderGraph.gates.dropShadowActive ? renderGraph.Glass.shadowOpacity : 0
+            property real dropShadowAdaptive: (renderGraph.Glass.adaptiveMode === Glass.Shadow || renderGraph.Glass.adaptiveMode === Glass.EdgeShadow) ? 1 : 0
+            property vector2d shadowOffset: GlassLogic.shadowOffsetUv(renderGraph.Glass.shadowOffsetY, crop.height)
+            property vector4d backdropUvRect: renderGraph.blurredBackdrop ? tracker.uvRect : Qt.vector4d(0, 0, 1, 1)
             fragmentShader: "qrc:/qt/qml/GlassQml/shaders/glass-material.frag.qsb"
         }
 
@@ -116,7 +116,7 @@ Item {
             visible: false
             // Keep content live when switching between drawing it and sampling its alpha.
             hideSource: true
-            sourceItem: layer.materialActive ? maskLayer : null
+            sourceItem: renderGraph.materialActive ? maskLayer : null
         }
 
         Item {
@@ -126,7 +126,7 @@ Item {
             Item {
                 id: maskHolder
                 anchors.fill: parent
-                anchors.margins: layer.gates.renderPadding
+                anchors.margins: renderGraph.gates.renderPadding
             }
         }
     }

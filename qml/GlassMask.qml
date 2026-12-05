@@ -7,25 +7,25 @@ import GlassQml
 Item {
     id: root
 
-    property alias backdrop: layer.backdrop
-    property alias blurredBackdrop: layer.blurredBackdrop
-    property alias backdropLive: layer.backdropLive
-    property alias backdropScale: layer.backdropScale
-    readonly property alias backdropStatus: layer.backdropStatus
-    readonly property alias materialActive: layer.materialActive
+    property alias backdrop: renderGraph.backdrop
+    property alias blurredBackdrop: renderGraph.blurredBackdrop
+    property alias backdropLive: renderGraph.backdropLive
+    property alias backdropScale: renderGraph.backdropScale
+    readonly property alias backdropStatus: renderGraph.backdropStatus
+    readonly property alias materialActive: renderGraph.materialActive
     // Only alpha matters for the shader; fallback draws the content as-is.
-    readonly property color contentColor: layer.materialActive ? "white" : root.Glass.resolvedFallbackColor
+    readonly property color contentColor: renderGraph.materialActive ? "white" : root.Glass.resolvedFallbackColor
     default property alias content: contentHolder.data
 
     implicitWidth: contentHolder.childrenRect.width
     implicitHeight: contentHolder.childrenRect.height
 
     function refreshBackdrop(): void {
-        layer.refreshBackdrop()
+        renderGraph.refreshBackdrop()
     }
 
     data: GlassLayer {
-        id: layer
+        id: renderGraph
         anchors.fill: parent
 
         Item {

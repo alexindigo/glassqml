@@ -11,7 +11,7 @@ Attach to an item or window to configure its subtree. Each setting inherits inde
 | `frosted` | bool | `true` | Enables frost. Does not disable an independent drop shadow. |
 | `tintColor` | color | `white` | Tint pigment. |
 | `tintOpacity` | real | `0.25` | Tint alpha. |
-| `tintShade` | real | `1` | Tint shade factor; below 1 darkens, above 1 lightens. |
+| `tintShade` | real | `1` | Tint shade factor; above 1 darkens, below 1 lightens. |
 | `fallbackColor` | color | unset | Overrides tint drawn without a usable backdrop. |
 | `blurRadius` | int | `8` | Backdrop blur radius; zero skips blur. Shared blur uses the shared item's radius. |
 | `saturationLift` | real | `0.12` | Saturation adjustment of sampled pixels. |

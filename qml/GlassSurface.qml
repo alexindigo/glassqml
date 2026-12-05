@@ -7,13 +7,13 @@ import GlassQml
 Item {
     id: root
 
-    property alias backdrop: layer.backdrop
-    property alias blurredBackdrop: layer.blurredBackdrop
-    property alias backdropLive: layer.backdropLive
-    property alias backdropScale: layer.backdropScale
-    readonly property alias backdropStatus: layer.backdropStatus
-    readonly property alias materialActive: layer.materialActive
-    readonly property color contentColor: layer.materialActive ? "white" : root.Glass.resolvedFallbackColor
+    property alias backdrop: renderGraph.backdrop
+    property alias blurredBackdrop: renderGraph.blurredBackdrop
+    property alias backdropLive: renderGraph.backdropLive
+    property alias backdropScale: renderGraph.backdropScale
+    readonly property alias backdropStatus: renderGraph.backdropStatus
+    readonly property alias materialActive: renderGraph.materialActive
+    readonly property color contentColor: renderGraph.materialActive ? "white" : root.Glass.resolvedFallbackColor
     property real radius: 0
     property real topLeftRadius: -1
     property real topRightRadius: -1
@@ -24,7 +24,7 @@ Item {
     default property alias content: contentItem.data
 
     function refreshBackdrop(): void {
-        layer.refreshBackdrop()
+        renderGraph.refreshBackdrop()
     }
 
     function cornerRadius(value: real): real {
@@ -32,8 +32,8 @@ Item {
     }
 
     function adoptMaskItem(item: Item): void {
-        const previous = state.adoptedMask
-        if (previous === item || !layer)
+        const previous = maskState.adoptedMask
+        if (previous === item || !renderGraph)
             return
         if (previous) {
             // Detach without retaining the sizing bindings or taking ownership.
@@ -41,13 +41,13 @@ Item {
             previous.height = previous.height
             previous.parent = null
         }
-        state.adoptedMask = item
+        maskState.adoptedMask = item
         if (item) {
-            item.parent = layer.maskHolder
+            item.parent = renderGraph.maskHolder
             item.x = 0
             item.y = 0
-            item.width = Qt.binding(function maskWidth() { return layer.maskHolder.width })
-            item.height = Qt.binding(function maskHeight() { return layer.maskHolder.height })
+            item.width = Qt.binding(function maskWidth() { return renderGraph.maskHolder.width })
+            item.height = Qt.binding(function maskHeight() { return renderGraph.maskHolder.height })
         }
     }
 
@@ -55,9 +55,9 @@ Item {
     Component.onCompleted: adoptMaskItem(maskItem)
 
     data: [
-        QtObject { id: state; property Item adoptedMask: null },
+        QtObject { id: maskState; property Item adoptedMask: null },
         GlassLayer {
-            id: layer
+            id: renderGraph
             anchors.fill: parent
 
             Rectangle {
