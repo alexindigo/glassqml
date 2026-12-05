@@ -19,6 +19,7 @@ qt_add_library(glassqml STATIC)
 set_target_properties(glassqml PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # Qt otherwise derives a static plugin from the static backing target.
 add_library(glassqmlplugin MODULE)
+set_source_files_properties(qml/GlassLayer.qml PROPERTIES QT_QML_INTERNAL_TYPE TRUE)
 qt_add_qml_module(glassqml
     URI GlassQml
     VERSION 1.0
@@ -29,7 +30,11 @@ qt_add_qml_module(glassqml
         src/glasslogic.h src/glasslogic.cpp
         src/glasslogicsingleton.h src/glasslogicsingleton.cpp
         src/glassregiontracker.h src/glassregiontracker.cpp
+    QML_FILES qml/GlassLayer.qml qml/GlassMask.qml qml/GlassText.qml
 )
+qt_add_shaders(glassqml glassqml_shaders
+    PREFIX "/qt/qml/GlassQml"
+    FILES shaders/glass-blur.frag shaders/glass-material.frag)
 target_include_directories(glassqml PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>)
 target_link_libraries(glassqml PUBLIC Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 
@@ -44,5 +49,9 @@ if(BUILD_TEST_MODE)
     add_test(NAME tst_qml_headless COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
         -import ${CMAKE_CURRENT_BINARY_DIR} -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml/headless)
     set_tests_properties(tst_qml_headless PROPERTIES LABELS headless
+        FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
+    add_test(NAME tst_qml_native COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
+        -import ${CMAKE_CURRENT_BINARY_DIR} -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml/native)
+    set_tests_properties(tst_qml_native PROPERTIES LABELS native
         FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
 endif()
