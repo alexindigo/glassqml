@@ -14,3 +14,30 @@ include(GNUInstallDirs)
 option(BUILD_TEST_MODE "Build and register tests" OFF)
 option(GLASSQML_BUILD_PLAYGROUND "Build the glass playground example" OFF)
 set(GLASSQML_QML_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/qt6/qml" CACHE PATH "QML import root")
+
+qt_add_library(glassqml STATIC)
+set_target_properties(glassqml PROPERTIES POSITION_INDEPENDENT_CODE ON)
+# Qt otherwise derives a static plugin from the static backing target.
+add_library(glassqmlplugin MODULE)
+qt_add_qml_module(glassqml
+    URI GlassQml
+    VERSION 1.0
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/GlassQml
+    PLUGIN_TARGET glassqmlplugin
+    SOURCES
+        src/glass.h
+        src/glasslogic.h src/glasslogic.cpp
+        src/glasslogicsingleton.h src/glasslogicsingleton.cpp
+)
+target_include_directories(glassqml PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>)
+target_link_libraries(glassqml PUBLIC Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+
+if(BUILD_TEST_MODE)
+    find_package(Qt6 REQUIRED COMPONENTS Test QuickTest)
+    enable_testing()
+    add_executable(tst_glasslogic tests/tst_glasslogic.cpp)
+    target_link_libraries(tst_glasslogic PRIVATE glassqml Qt6::Test)
+    add_test(NAME tst_glasslogic COMMAND tst_glasslogic)
+    set_tests_properties(tst_glasslogic PROPERTIES LABELS headless
+        FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
+endif()
