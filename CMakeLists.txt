@@ -13,7 +13,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 include(GNUInstallDirs)
 option(BUILD_TEST_MODE "Build and register tests" OFF)
 option(GLASSQML_BUILD_PLAYGROUND "Build the glass playground example" OFF)
-set(GLASSQML_QML_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/qt6/qml" CACHE PATH "QML import root")
+set(GLASSQML_QML_INSTALL_DIR "${CMAKE_INSTALL_LIBDIR}/qt6/qml" CACHE STRING "QML import root")
 
 qt_add_library(glassqml STATIC)
 set_target_properties(glassqml PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -25,6 +25,7 @@ qt_add_qml_module(glassqml
     VERSION 1.0
     OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/GlassQml
     PLUGIN_TARGET glassqmlplugin
+    NO_PLUGIN_OPTIONAL
     SOURCES
         src/glass.h src/glass.cpp
         src/glasslogic.h src/glasslogic.cpp
@@ -38,6 +39,14 @@ qt_add_shaders(glassqml glassqml_shaders
     FILES shaders/glass-blur.frag shaders/glass-material.frag)
 target_include_directories(glassqml PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>)
 target_link_libraries(glassqml PUBLIC Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+
+install(TARGETS glassqmlplugin
+    LIBRARY DESTINATION ${GLASSQML_QML_INSTALL_DIR}/GlassQml
+    RUNTIME DESTINATION ${GLASSQML_QML_INSTALL_DIR}/GlassQml)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/GlassQml/qmldir
+              ${CMAKE_CURRENT_BINARY_DIR}/GlassQml/glassqml.qmltypes
+    DESTINATION ${GLASSQML_QML_INSTALL_DIR}/GlassQml)
+install(FILES LICENSE LICENSE-GPL README.md DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/glassqml)
 
 if(BUILD_TEST_MODE)
     find_package(Qt6 REQUIRED COMPONENTS Test QuickTest)
@@ -54,6 +63,12 @@ if(BUILD_TEST_MODE)
     add_test(NAME tst_qml_native COMMAND $<TARGET_FILE:Qt6::qmltestrunner>
         -import ${CMAKE_CURRENT_BINARY_DIR} -input ${CMAKE_CURRENT_SOURCE_DIR}/tests/qml/native)
     set_tests_properties(tst_qml_native PROPERTIES LABELS native
+        FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
+    add_test(NAME tst_installed COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/tests/install-check.sh
+        ${CMAKE_CURRENT_BINARY_DIR} ${CMAKE_CURRENT_SOURCE_DIR}
+        $<TARGET_FILE:Qt6::qmltestrunner> ${GLASSQML_QML_INSTALL_DIR} ${CMAKE_INSTALL_DATADIR}
+        $<TARGET_FILE_NAME:glassqmlplugin>)
+    set_tests_properties(tst_installed PROPERTIES LABELS installed RUN_SERIAL TRUE
         FAIL_REGULAR_EXPRESSION "QWARN|SKIP[ ]+:")
 endif()
 
