@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Alex Indigo
+# SPDX-License-Identifier: LGPL-3.0-or-later
+set -euo pipefail
+cd "$(dirname "$0")/.."
+pick_qmllint() {
+    local candidate version major
+    for candidate in qmllint-qt6 qmllint6 /usr/lib/x86_64-linux-gnu/qt6/bin/qmllint \
+                     /usr/lib/qt6/bin/qmllint /usr/lib/qt/qt6/bin/qmllint qmllint; do
+        command -v "$candidate" >/dev/null || continue
+        version=$("$candidate" --version 2>&1 | awk '{print $NF}')
+        major=${version%%.*}
+        if [[ $major =~ ^[0-9]+$ ]] && ((major >= 6)); then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+shopt -s nullglob
+files=(qml/*.qml examples/playground/qml/*.qml)
+[[ ${#files[@]} -gt 0 ]] || { echo "no QML files yet"; exit 0; }
+qmllint=$(pick_qmllint) || { echo "WARNING: No Qt6 qmllint found. Skipping." >&2; exit 0; }
+[[ -d build-dev ]] || { echo "Run scripts/build-dev first" >&2; exit 2; }
+exec "$qmllint" -I "$PWD/build-dev" --max-warnings 0 "${files[@]}"

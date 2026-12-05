@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Alex Indigo
+# SPDX-License-Identifier: LGPL-3.0-or-later
+set -euo pipefail
+build=${1:-build-dev}
+[[ -d $build ]] || { echo "Run scripts/build-dev first" >&2; exit 2; }
+[[ -n ${WAYLAND_DISPLAY:-} ]] || { echo "native tests need a Wayland session; wrap with scripts/with-headless-sway" >&2; exit 2; }
+export QT_FORCE_STDERR_LOGGING=1
+env -u WAYLAND_DISPLAY -u DISPLAY -u QSG_RHI_BACKEND QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
+    ctest --test-dir "$build" --no-tests=error -L '^headless$' --output-on-failure
+env -u DISPLAY -u QT_QUICK_BACKEND QT_QPA_PLATFORM=wayland QSG_RHI_BACKEND=opengl LIBGL_ALWAYS_SOFTWARE=1 \
+    ctest --test-dir "$build" --no-tests=error -L '^(native|installed)$' --output-on-failure

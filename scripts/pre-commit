@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Alex Indigo
+# SPDX-License-Identifier: LGPL-3.0-or-later
+set -euo pipefail
+root=$(git rev-parse --show-toplevel)
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+grep -Eq '\.(cpp|h)$' <<< "$staged" || exit 0
+image=localhost/glassqml-hooks:1
+command -v podman >/dev/null || { echo "pre-commit: podman not found" >&2; exit 1; }
+if ! podman image inspect "$image" >/dev/null 2>&1; then
+    printf 'FROM docker.io/library/archlinux:base\nRUN pacman -Syu --noconfirm --needed clang && pacman -Scc --noconfirm\n' |
+        podman build --memory=1g --memory-swap=1g --cpu-period=100000 --cpu-quota=200000 -t "$image" -f - >&2
+fi
+work=$(mktemp -d "${XDG_RUNTIME_DIR:-$root/.git}/glassqml-hook.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+git -C "$root" checkout-index -a --prefix="$work/tree/"
+podman run --rm --network=none --memory=512m --memory-swap=512m --pids-limit=64 --cpus=1 \
+    --userns=keep-id --user "$(id -u):$(id -g)" --read-only --tmpfs /tmp:rw,size=64m -e HOME=/tmp \
+    --security-opt=no-new-privileges --cap-drop=all -v "$work/tree:/src:ro" -w /src \
+    "$image" bash scripts/run-clang-format-check

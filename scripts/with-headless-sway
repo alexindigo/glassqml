@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Alex Indigo
+# SPDX-License-Identifier: LGPL-3.0-or-later
+set -euo pipefail
+run=$(mktemp -d "${TMPDIR:?TMPDIR must be set to a disk-backed directory}/sway.XXXXXX")
+chmod 700 "$run"
+printf 'output HEADLESS-1 resolution 1280x800 scale 1\n' > "$run/config"
+XDG_RUNTIME_DIR=$run WLR_BACKENDS=headless WLR_HEADLESS_OUTPUTS=1 WLR_RENDERER=pixman \
+    WLR_LIBINPUT_NO_DEVICES=1 sway -c "$run/config" > "$run/sway.log" 2>&1 &
+pid=$!
+trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; rm -rf "$run"' EXIT
+sock=
+for ((i = 0; i < 100; ++i)); do
+    for candidate in "$run"/wayland-*; do
+        [[ -S $candidate ]] || continue
+        sock=${candidate##*/}
+        break
+    done
+    [[ -n $sock ]] && break
+    sleep 0.1
+done
+[[ -n $sock ]] || { cat "$run/sway.log" >&2; exit 1; }
+XDG_RUNTIME_DIR=$run WAYLAND_DISPLAY=$sock "$@"
