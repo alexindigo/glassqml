@@ -19,7 +19,7 @@ qt_add_library(glassqml STATIC)
 set_target_properties(glassqml PROPERTIES POSITION_INDEPENDENT_CODE ON)
 # Qt otherwise derives a static plugin from the static backing target.
 add_library(glassqmlplugin MODULE)
-set_source_files_properties(qml/GlassLayer.qml PROPERTIES QT_QML_INTERNAL_TYPE TRUE)
+set_source_files_properties(qml/GlassLayer.qml qml/GlassBlurPass.qml PROPERTIES QT_QML_INTERNAL_TYPE TRUE)
 qt_add_qml_module(glassqml
     URI GlassQml
     VERSION 1.0
@@ -30,7 +30,8 @@ qt_add_qml_module(glassqml
         src/glasslogic.h src/glasslogic.cpp
         src/glasslogicsingleton.h src/glasslogicsingleton.cpp
         src/glassregiontracker.h src/glassregiontracker.cpp
-    QML_FILES qml/GlassLayer.qml qml/GlassMask.qml qml/GlassText.qml qml/GlassSurface.qml
+    QML_FILES qml/GlassLayer.qml qml/GlassBlurPass.qml qml/GlassBackdrop.qml
+        qml/GlassMask.qml qml/GlassText.qml qml/GlassSurface.qml
 )
 qt_add_shaders(glassqml glassqml_shaders
     PREFIX "/qt/qml/GlassQml"

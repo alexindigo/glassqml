@@ -8,6 +8,7 @@ Item {
     id: root
 
     property alias backdrop: layer.backdrop
+    property alias blurredBackdrop: layer.blurredBackdrop
     property alias backdropLive: layer.backdropLive
     property alias backdropScale: layer.backdropScale
     readonly property alias backdropStatus: layer.backdropStatus
