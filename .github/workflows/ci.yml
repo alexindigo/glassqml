@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    container: docker.io/library/archlinux:base-devel
+    steps:
+      - name: Install dependencies
+        run: |
+          pacman -Syu --noconfirm --needed git cmake ninja clang qt6-base qt6-declarative \
+            qt6-shadertools qt6-tools qt6-wayland qt6-svg sway mesa ttf-dejavu
+          useradd --create-home ci
+      - uses: actions/checkout@v4
+      - name: Build, test, lint
+        run: |
+          chown -R ci:ci "$GITHUB_WORKSPACE"
+          runuser -u ci -- bash -euc '
+            export LC_ALL=C.UTF-8 TMPDIR="$PWD/.ci-tmp"
+            mkdir -p "$TMPDIR"
+            scripts/build-dev
+            scripts/with-headless-sway scripts/run-tests
+            scripts/run-qmllint
+            scripts/run-clang-format-check'
