@@ -252,19 +252,23 @@ Rectangle {
             } else {
                 compare(adapted[middle], off[middle])
             }
-            // The first two full-width rim samples and the stroke center are
-            // separate from the exterior, where only the shadow may change.
-            if (data.rim)
-                verify(Math.min(...adapted.slice(first, first + 2)) < ambient - 5)
-            else if (!data.fill)
+            // The first device pixel can have little ink at a curved edge.
+            // Measure the rim and halo extents in logical pixels.
+            const dpr = root.Screen.devicePixelRatio
+            const px = logical => Math.round(logical * dpr)
+            if (data.rim) {
+                const darkRim = adapted.slice(first, first + px(2)).filter(value => value < ambient - 5)
+                verify(darkRim.length >= px(1))
+            } else if (!data.fill) {
                 compare(adapted[first + 1], off[first + 1])
+            }
             if (data.halo) {
-                verify(adapted[first - 2] < adapted[first - 5])
-                verify(adapted[first - 5] < ambient)
+                verify(adapted[first - px(2)] < adapted[first - px(5)])
+                verify(adapted[first - px(5)] < ambient)
             } else {
                 compare(adapted.slice(0, first), off.slice(0, first))
             }
-            compare(adapted[first - 13], ambient)
+            compare(adapted[first - px(13)], ambient)
 
             scenery.color = "#263447"
             const darkAdapted = scanAcrossGlyph(frost)

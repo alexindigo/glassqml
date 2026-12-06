@@ -19,6 +19,7 @@ Rectangle {
             anchors.fill: parent
             color: "black"
             property bool stripes: false
+            property int stripeWidth: 2
             property bool split: false
             Rectangle {
                 visible: scene.split
@@ -28,11 +29,11 @@ Rectangle {
                 color: "#dddddd"
             }
             Repeater {
-                model: scene.stripes ? Math.ceil(scene.width / 4) : 0
+                model: scene.stripes ? Math.ceil(scene.width / (2 * scene.stripeWidth)) : 0
                 Rectangle {
                     required property int index
-                    x: index * 4
-                    width: 2
+                    x: index * 2 * scene.stripeWidth
+                    width: scene.stripeWidth
                     height: scene.height
                     color: "white"
                 }
@@ -40,6 +41,7 @@ Rectangle {
         }
     }
     Component { id: sharedComponent; GlassBackdrop {} }
+    Component { id: overlayComponent; Rectangle { x: 40; y: 40; width: 8; height: 8; color: "red" } }
     Component {
         id: textComponent
         GlassText {
@@ -110,6 +112,38 @@ Rectangle {
 
         function test_staticBackdropWaitsForRefresh_data() {
             return [{ tag: "per-item", shared: false }, { tag: "shared", shared: true }]
+        }
+
+        function test_strongSurfaceBlurExcludesOverlay_data() {
+            return [{ tag: "per-item", shared: false }, { tag: "shared", shared: true }]
+        }
+
+        function test_strongSurfaceBlurExcludesOverlay(row) {
+            const scene = createTemporaryObject(sceneComponent, root, { stripes: true, stripeWidth: 12 })
+            const overlay = createTemporaryObject(overlayComponent, root)
+            const pane = createTemporaryObject(paneComponent, root, { backdrop: scene, width: 192 })
+            pane.Glass.apply({ tintOpacity: 0, saturationLift: 0, brightnessLift: 0, edgeOpacity: 0 })
+            const shared = row.shared ? createTemporaryObject(sharedComponent, root, { source: scene }) : null
+            pane.blurredBackdrop = shared
+            pane.Glass.blurRadius = 8
+            if (shared)
+                shared.blurRadius = 8
+            const mild = frame()
+            pane.Glass.blurRadius = 24
+            if (shared)
+                shared.blurRadius = 24
+            const strong = frame()
+            const y = pane.y + pane.height / 2
+            const mildRow = PixelProbe.scanRow(mild, y).slice(60, 192)
+            const strongRow = PixelProbe.scanRow(strong, y).slice(60, 192)
+            verify(PixelProbe.stddev(strongRow) < 0.5 * PixelProbe.stddev(mildRow))
+            // Hidden by the pure-blur panel: it must not leave a red smear.
+            const x = overlay.x + overlay.width / 2
+            const overlayY = overlay.y + overlay.height / 2
+            compare(strong.red(x, overlayY), strong.green(x, overlayY))
+            compare(strong.green(x, overlayY), strong.blue(x, overlayY))
+            overlay.z = 1
+            compare(frame().pixel(x, overlayY), Qt.rgba(1, 0, 0, 1))
         }
 
         function test_staticBackdropWaitsForRefresh(row) {

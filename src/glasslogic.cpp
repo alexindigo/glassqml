@@ -73,6 +73,10 @@ QVector2D edgeSampleStep(qreal edgeWidth, const QSizeF &crop) {
     return QVector2D(edgeWidth / crop.width(), edgeWidth / crop.height());
 }
 
+int rimPadding(qreal edgeWidth) {
+    return edgeWidth > 0 ? int(std::ceil(edgeWidth)) + 1 : 0;
+}
+
 int shadowPadding(int shadowRadius, int shadowOffsetY, bool dropShadow) {
     return shadowRadius + (dropShadow ? std::abs(shadowOffsetY) : 0) + 1;
 }
@@ -96,9 +100,13 @@ Gates gates(const GateInputs &in) {
     out.shadowActive =
         out.materialActive && (in.dropShadow ? out.dropShadowActive : in.frosted && weightedShadow);
     out.padding = in.frosted ? in.blurRadius : 0;
+    // Leave transparent texels outside the mask for the inner rim's samples,
+    // including when neither blur nor shadow would otherwise pad the crop.
+    const int rim =
+        out.materialActive && in.frosted && in.edgeOpacity > 0 ? rimPadding(in.edgeWidth) : 0;
     out.renderPadding = std::max(
-        out.padding,
-        out.shadowActive ? shadowPadding(in.shadowRadius, in.shadowOffsetY, in.dropShadow) : 0);
+        {out.padding, rim,
+         out.shadowActive ? shadowPadding(in.shadowRadius, in.shadowOffsetY, in.dropShadow) : 0});
     return out;
 }
 

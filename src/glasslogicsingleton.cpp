@@ -17,6 +17,7 @@ QVariantMap GlassLogicSingleton::gates(const QVariantMap &in) const {
          in.value(QStringLiteral("sharedBackdrop")).toBool(),
          in.value(QStringLiteral("blurRadius")).toInt(),
          in.value(QStringLiteral("edgeOpacity")).toDouble(),
+         in.value(QStringLiteral("edgeWidth")).toDouble(),
          in.value(QStringLiteral("dropShadow")).toBool(),
          in.value(QStringLiteral("shadowOpacity")).toDouble(),
          static_cast<Glass::AdaptiveMode>(in.value(QStringLiteral("mode")).toInt()),

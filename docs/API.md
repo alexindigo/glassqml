@@ -67,7 +67,7 @@ Draws glass in the alpha shape of its default `content` (`list<QtObject>`, initi
 
 ## `GlassText`
 
-A `GlassMask` with one text item. It also inherits `GlassMask`'s settings. Properties forward to Qt Quick `Text`, with plain text and bold styling by default.
+A `GlassMask` with one text item. It also inherits `GlassMask`'s settings. Properties forward to Qt Quick `Text`, with plain text and bold styling by default. The glyph mask uses Qt Quick's curve renderer instead of the distance-field cache. For a custom multi-line or multi-font `GlassMask`, use `renderType: Text.CurveRendering` on each `Text` run. Font weight, style, variable axes, and OpenType features use the standard `font` properties.
 
 | Property | Type | Default | Meaning |
 | --- | --- | --- | --- |
@@ -87,6 +87,8 @@ A `GlassMask` with one text item. It also inherits `GlassMask`'s settings. Prope
 ## `GlassSurface`
 
 Draws a panel with separate foreground contents. It does not clip or mask foreground children to the panel shape.
+
+The built-in rounded mask uses an antialiased silhouette. Its shader rim still works when blur and shadow are off; on the software backend the rounded mask uses a simple border instead.
 
 | Property | Type | Default | Meaning |
 | --- | --- | --- | --- |

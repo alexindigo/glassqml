@@ -152,17 +152,19 @@ ApplicationWindow {
 
                 Column {
                     spacing: 6
-                    Label {
+                    Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         visible: window.showDate
                         text: "Friday, December 4"
+                        renderType: Text.CurveRendering
                         font.pixelSize: Math.max(18, Math.round(clock.font.pixelSize * 0.20))
                         color: textGlass.contentColor
                     }
-                    Label {
+                    Text {
                         id: clock
                         anchors.horizontalCenter: parent.horizontalCenter
                         text: "09:41"
+                        renderType: Text.CurveRendering
                         font.pixelSize: window.clockSize
                         font.weight: Font.DemiBold
                         color: textGlass.contentColor

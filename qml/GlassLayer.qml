@@ -18,6 +18,7 @@ Item {
     readonly property var gates: GlassLogic.gates({
         frosted: renderGraph.Glass.frosted, status: tracker.status, sharedBackdrop: renderGraph.blurredBackdrop !== null,
         blurRadius: renderGraph.Glass.blurRadius, edgeOpacity: renderGraph.Glass.edgeOpacity,
+        edgeWidth: renderGraph.Glass.edgeWidth,
         dropShadow: renderGraph.Glass.dropShadow, shadowOpacity: renderGraph.Glass.shadowOpacity,
         mode: renderGraph.Glass.adaptiveMode, weights: renderGraph.Glass.adaptiveWeights,
         shadowRadius: renderGraph.Glass.shadowRadius, shadowOffsetY: renderGraph.Glass.shadowOffsetY,

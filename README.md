@@ -16,34 +16,35 @@ Add the installed QML root (the directory containing `GlassQml/`) to the engine'
 
 ## Usage
 
-### Frosted text over video
+### Frosted text over a backdrop
 
 ```qml
 import QtQuick
-import QtMultimedia
 import GlassQml
 
 Item {
     width: 640
     height: 360
 
-    Video {
-        id: video
+    Rectangle {
+        id: scenery
         anchors.fill: parent
-        source: "file:///path/to/background.mp4"
-        autoPlay: true
+        gradient: Gradient {
+            GradientStop { position: 0; color: "#182845" }
+            GradientStop { position: 1; color: "#5aabb2" }
+        }
     }
     GlassText {
         anchors.centerIn: parent
-        backdrop: video
+        backdrop: scenery
         text: "09:41"
         font.pixelSize: 96
     }
 }
 ```
 
-Qt Multimedia is only required by this video example, not by GlassQml.
-Use `GlassMask` instead of `GlassText` for a custom group of glyphs or non-text shapes.
+Replace the gradient with an image or a Qt Multimedia `Video` to frost a
+live scene. Use `GlassMask` for a custom group of glyphs or non-text shapes.
 
 ### A dialog over its window content
 
@@ -160,6 +161,8 @@ For asynchronous content, refresh once it is ready. For shared captures use `Gla
 
 Put the backdrop in a sibling item behind the glass, or in another branch of the same window. The captured subtree must not contain the glass; capturing its own parent or the whole scene can create recursion.
 
+Keep only scenery (wallpaper, video, and any intended scenery effects) in that source. Put other panels, labels, and interactive overlays alongside it, or in a `GlassSurface`'s foreground. They stay sharp and do not feed back into the blur. For an ungraded taskbar blur, set `Glass.blurRadius: 24` (or `GlassBackdrop.blurRadius: 24` when sharing), `Glass.adaptiveMode: Glass.Off`, and set `Glass.tintOpacity`, `Glass.edgeOpacity`, `Glass.saturationLift` and `Glass.brightnessLift` to zero. Put taskbar tint, highlights and controls above the blur as foreground children.
+
 | `backdropStatus` | Meaning |
 | --- | --- |
 | `Glass.NoBackdrop` | No source; no backdrop pixels are sampled. |
@@ -168,7 +171,11 @@ Put the backdrop in a sibling item behind the glass, or in another branch of the
 | `Glass.OtherWindow` | The source is not attached to the glass's window. |
 | `Glass.Detached` | The glass is not attached to a window. |
 
-An unusable source renders without backdrop sampling. Qt Quick's software backend skips the shader effects; masks use their ordinary contents and surfaces use the fallback tint. An RHI backend using software OpenGL drivers still runs the shader path.
+An unusable source renders without backdrop sampling. Qt Quick's software backend skips the shader effects; masks use their ordinary contents and rounded surfaces use the fallback tint and a simple border. An RHI backend using software OpenGL drivers still runs the shader path.
+
+### Rotating masks with one shadow
+
+Keep the glass item stationary so its backdrop stays aligned. To frost two independently rotating wheels with one soft shadow, give a `GlassSurface` a `maskItem` container sized by the surface. Place each wheel in its own `Item` inside the container, put the static marks and labels inside that wheel, and animate only the wheel's `rotation`. Set `layer.enabled: glass.materialActive` and `layer.smooth: true` on each wheel to cache its mask at output scale. Bind mask ink to `glass.contentColor` for fallback, and use `Text.CurveRendering` for its labels. Set `Glass.dropShadow: true` on the surface; the shadow comes from both wheels' combined alpha, so overlapping marks do not stack halos. Use `Glass.Off` for a fixed shadow or keep `Glass.Shadow` to adapt it to scenery luminance. The consumer owns wheel geometry and viewport cropping.
 
 ## Material defaults
 

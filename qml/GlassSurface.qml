@@ -65,6 +65,9 @@ Item {
                 anchors.fill: parent
                 visible: root.maskItem === null
                 color: root.contentColor
+                antialiasing: true
+                border.width: !root.materialActive && root.Glass.frosted ? root.Glass.edgeWidth : 0
+                border.color: root.Glass.edgeTint
                 radius: root.radius
                 topLeftRadius: root.cornerRadius(root.topLeftRadius)
                 topRightRadius: root.cornerRadius(root.topRightRadius)

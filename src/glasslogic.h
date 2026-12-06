@@ -29,6 +29,7 @@ struct GateInputs {
     bool sharedBackdrop;
     int blurRadius;
     qreal edgeOpacity;
+    qreal edgeWidth;
     bool dropShadow;
     qreal shadowOpacity;
     Glass::AdaptiveMode mode;
@@ -55,6 +56,7 @@ QColor edgeTint(const QColor &color, qreal opacity);
 QVector4D adaptationWeights(Glass::AdaptiveMode mode, const AdaptiveStrengths &strengths);
 bool shadowUsesLuma(Glass::AdaptiveMode mode);
 QVector2D edgeSampleStep(qreal edgeWidth, const QSizeF &crop);
+int rimPadding(qreal edgeWidth);
 int shadowPadding(int shadowRadius, int shadowOffsetY, bool dropShadow);
 QVector2D shadowOffsetUv(int shadowOffsetY, qreal cropHeight);
 Gates gates(const GateInputs &in);

@@ -118,6 +118,13 @@ private slots:
         QCOMPARE(GlassLogicSingleton().edgeSampleStep(1, size.width(), size.height()), expected);
     }
 
+    void rimGeometry() {
+        QCOMPARE(rimPadding(1), 2);
+        QCOMPARE(rimPadding(2.4), 4);
+        QCOMPARE(rimPadding(0), 0);
+        QCOMPARE(rimPadding(-1), 0);
+    }
+
     void shadowGeometry() {
         QCOMPARE(shadowPadding(3, 2, true), 6);
         QCOMPARE(shadowPadding(3, -3, true), 7);
@@ -135,6 +142,7 @@ private slots:
                                 false,
                                 8,
                                 0.4,
+                                1,
                                 false,
                                 0.6,
                                 Glass::Shadow,
@@ -164,6 +172,15 @@ private slots:
         row = normal;
         row.blurRadius = 0;
         QTest::newRow("zero blur") << row << Gates{true, false, false, true, true, 0, 13};
+        row.mode = Glass::Off;
+        row.weights = {};
+        row.edgeWidth = 2.4;
+        QTest::newRow("rim only") << row << Gates{true, false, false, true, false, 0, 4};
+        row.edgeWidth = 0;
+        QTest::newRow("zero width rim") << row << Gates{true, false, false, true, false, 0, 0};
+        row.edgeWidth = 2.4;
+        row.edgeOpacity = 0;
+        QTest::newRow("transparent rim") << row << Gates{true, false, false, true, false, 0, 0};
         row = normal;
         row.softwareRenderer = true;
         QTest::newRow("software fallback") << row << Gates{true, true, false, false, false, 8, 8};
@@ -192,6 +209,7 @@ private slots:
                                          {"sharedBackdrop", in.sharedBackdrop},
                                          {"blurRadius", in.blurRadius},
                                          {"edgeOpacity", in.edgeOpacity},
+                                         {"edgeWidth", in.edgeWidth},
                                          {"dropShadow", in.dropShadow},
                                          {"shadowOpacity", in.shadowOpacity},
                                          {"mode", in.mode},

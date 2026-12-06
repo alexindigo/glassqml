@@ -65,7 +65,12 @@ Item {
             compare(content.parent, surface.contentItem)
             surface.Glass.fallbackColor = "yellow"
             verify(!surface.materialActive)
-            compare(findChild(surface, "glassSurfaceMask").color, surface.Glass.resolvedFallbackColor)
+            const mask = findChild(surface, "glassSurfaceMask") as Rectangle
+            compare(mask.color, surface.Glass.resolvedFallbackColor)
+            compare(mask.border.width, 1)
+            compare(mask.border.color, surface.Glass.edgeTint)
+            surface.Glass.frosted = false
+            compare(mask.border.width, 0)
         }
 
         function test_expectedFill() {

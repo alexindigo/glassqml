@@ -32,6 +32,9 @@ GlassMask {
         objectName: "glassTextLabel"
         color: root.contentColor
         textFormat: Text.PlainText
+        // Rasterize the outlines into the alpha mask at output scale. The
+        // default distance-field glyphs can facet the rim at large sizes.
+        renderType: Text.CurveRendering
         font.bold: true
         width: root.labelWidth(label.wrapMode, label.elide, root.width, label.implicitWidth)
     }
