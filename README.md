@@ -15,7 +15,7 @@ material once for a subtree and override individual settings where needed.
 
 ## Install
 
-Arch Linux package: [`qt6-glassqml` (AUR)](https://aur.archlinux.org/packages/qt6-glassqml), planned for the 0.1.0 release.
+Arch Linux package: [`qt6-glassqml` (AUR)](https://aur.archlinux.org/packages/qt6-glassqml).
 
 From source, use Qt 6.8 or later (Qt Quick, QML, Qt Quick Controls and Shader
 Tools), CMake 3.21+, Ninja, and a C++17 compiler. Tested on Qt 6.11.2 and
