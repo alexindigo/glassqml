@@ -45,7 +45,7 @@ Read-only properties:
 
 `Glass.AdaptiveMode`: `Off`, `Edge`, `Shadow`, `Vibrancy`, `EdgeShadow`, `DarkenFill` (see [effects](../README.md#material-defaults)).
 
-`Glass.BackdropStatus`: `NoBackdrop` (no source), `Ready` (same window, non-recursive), `Recursive` (source contains the glass), `OtherWindow` (source window differs or is absent), `Detached` (consumer has no window).
+`Glass.BackdropStatus`: `NoBackdrop` (no source), `Ready` (same window, non-recursive), `Recursive` (source contains the glass), `OtherWindow` (source window differs or is absent), `Detached` (consumer has no window). See [Backdrop rules](RECIPES.md#backdrop-rules).
 
 ## Backdrop settings common to `GlassMask`, `GlassText`, and `GlassSurface`
 

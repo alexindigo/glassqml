@@ -1,0 +1,40 @@
+<!-- SPDX-FileCopyrightText: 2026 Alex Indigo -->
+<!-- SPDX-License-Identifier: LGPL-3.0-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="400" viewBox="0 0 800 400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#182845"/><stop offset=".56" stop-color="#354e70"/><stop offset="1" stop-color="#8199b0"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#101e3a"/><stop offset=".5" stop-color="#245f6f"/><stop offset="1" stop-color="#5aabb2"/>
+    </linearGradient>
+    <linearGradient id="shore" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#29375a"/><stop offset=".54" stop-color="#534d71"/><stop offset="1" stop-color="#cb8e85"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#ffdcaf" stop-opacity=".76"/><stop offset="1" stop-color="#ffdcaf" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#sky)"/>
+  <ellipse cx="601" cy="71" rx="290" ry="221" fill="url(#light)"/>
+  <circle cx="617" cy="67" r="34" fill="#ffddb3" opacity=".92"/>
+  <path fill="url(#shore)" d="M0 199C95 153 163 198 251 169S382 87 468 123s134 78 332-1v278H0Z"/>
+  <path fill="#b78085" opacity=".8" d="M0 224c112-64 173-29 260-48s118-68 198-44 127 123 342 10v26c-191 115-249 31-339-22s-141 57-225 55S74 195 0 260Z"/>
+  <path fill="#e6ab96" opacity=".62" d="M0 241c99-58 176-33 255-41 95-9 147-94 212-53 107 68 159 119 333 26v12c-152 95-222 51-328-25-65-46-120 53-220 52-85-1-172-4-252 47Z"/>
+  <path fill="url(#water)" d="M0 256c104-62 178-20 279-42 82-18 140-79 200-40 97 63 154 106 321 18v208H0Z"/>
+  <path fill="#285677" d="M0 302c77-45 135-40 230-39 113 2 155-112 265-56s182 90 305 10v183H0Z"/>
+  <path fill="#366884" d="M0 328c102-72 189-55 281-54 89 1 122-116 216-59 121 73 190 92 303 15v31c-107 76-188 63-307-11-81-50-133 52-225 48-98-5-173 0-268 53Z"/>
+  <path fill="#1d365a" d="M0 360c118-89 192-50 294-64 73-10 118-59 201-36 119 33 176 99 305 27v113H0Z"/>
+  <path fill="#101e3a" d="M0 394c116-73 178-68 268-48 108 23 179-75 295-37 89 29 143 65 237 20v71H0Z"/>
+  <g fill="none" stroke="#bce4de" stroke-opacity=".44" stroke-width=".75">
+    <path d="M-8 264c101-57 175-19 276-46 89-24 142-81 213-35 103 68 163 101 327 11"/>
+    <path d="M-8 272c103-53 172-24 272-48 98-23 151-86 220-34 100 75 163 98 324 12"/>
+    <path d="M-8 281c107-56 173-25 272-52 101-27 152-83 224-32 103 73 172 94 320 12"/>
+    <path d="M-8 290c103-56 177-27 272-51 102-26 159-88 230-33 99 76 167 91 314 12"/>
+    <path d="M-8 300c106-59 174-33 273-54 101-21 162-86 234-31 98 75 177 89 309 14"/>
+    <path d="M-8 311c112-64 177-37 278-55 102-18 159-87 234-33 106 76 172 81 304 19"/>
+    <path d="M-8 323c126-75 178-38 278-59 109-22 159-79 238-33 102 60 182 84 300 22"/>
+    <path d="M-8 336c122-68 178-42 283-62 106-20 162-80 238-33 97 59 179 81 295 23"/>
+    <path d="M-8 348c118-72 194-44 287-63 106-22 164-81 239-36 101 61 176 79 290 24"/>
+  </g>
+</svg>
