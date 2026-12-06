@@ -1,10 +1,10 @@
 # README images
 
-`hero.webp` and `surface.webp` use [Tidal contours](tidal-contours.svg), an
-original vector seascape made for GlassQml. `adaptive-shadow.webp` uses a
-solid-color scene. No external photography, video, or personal wallpaper
-is used. The artwork, captures, and capture source are distributed under
-the project's [LGPL-3.0-or-later](../../LICENSE) license.
+All three renders use [Tidal contours](tidal-contours.svg), an original vector
+seascape made for GlassQml. `adaptive-shadow.webp` repeats a lightened crop of
+the same artwork behind both samples. No external photography, video, or
+personal wallpaper is used. The artwork, captures, and capture source are
+distributed under the project's [LGPL-3.0-or-later](../../LICENSE) license.
 
 All three are Qt Quick renders of the real GlassQml module, captured in
 `glassqml-dev` on ark with Qt 6.12.1, Wayland and the OpenGL RHI at 2x.

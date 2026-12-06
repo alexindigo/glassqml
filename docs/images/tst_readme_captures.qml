@@ -104,33 +104,46 @@ Item {
         TideCard { id: surfaceCard; anchors.centerIn: parent; backdrop: cardScenery }
     }
 
-    Rectangle {
+    Item {
         id: adaptive
         width: 480
         height: 180
         visible: false
-        color: "#efddcc"
 
         component ShadowExample: Item {
             id: sample
             required property string caption
-            required property Item scenery
             required property bool shadow
-            implicitWidth: 202
-            implicitHeight: 124
+            readonly property alias sceneryStatus: artwork.status
+            readonly property alias glassActive: example.materialActive
+            implicitWidth: 240
+            implicitHeight: 180
+
+            Rectangle {
+                id: brightScenery
+                anchors.fill: parent
+                color: "#fff5ea"
+                clip: true
+
+                // Repeat the same artwork behind both samples, lightened so
+                // it activates the shadow on highlights and contour bands.
+                TidalScenery { id: artwork; anchors.fill: parent; opacity: 0.24 }
+            }
 
             ColumnLayout {
                 anchors.centerIn: parent
                 spacing: 3
                 GlassText {
+                    id: example
                     Layout.alignment: Qt.AlignHCenter
-                    backdrop: sample.scenery
+                    backdrop: brightScenery
                     text: "09:41"
                     font.family: "DejaVu Sans"
                     font.pixelSize: 60
                     font.letterSpacing: -3
                     Glass.adaptiveMode: sample.shadow ? Glass.Shadow : Glass.Off
-                    Glass.shadowRadius: 5
+                    Glass.adaptiveShadowStrength: 0.9
+                    Glass.shadowRadius: 6
                 }
                 Text {
                     Layout.alignment: Qt.AlignHCenter
@@ -141,13 +154,17 @@ Item {
             }
         }
 
-        Rectangle { id: bright; anchors.fill: parent; color: adaptive.color }
         RowLayout {
-            anchors.centerIn: parent
-            spacing: 14
-            ShadowExample { scenery: bright; caption: "Adaptation off"; shadow: false }
-            Rectangle { implicitWidth: 1; implicitHeight: 78; color: "#377e6a59" }
-            ShadowExample { scenery: bright; caption: "Adaptive shadow"; shadow: true }
+            anchors.fill: parent
+            spacing: 0
+            ShadowExample { id: withoutShadow; caption: "Adaptation off"; shadow: false }
+            ShadowExample { id: withShadow; caption: "Adaptive shadow"; shadow: true }
+        }
+        Rectangle {
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: parent.height
+            width: 1
+            color: "#377e6a59"
         }
     }
 
@@ -181,6 +198,9 @@ Item {
 
             surface.visible = false
             adaptive.visible = true
+            tryCompare(withoutShadow, "sceneryStatus", Image.Ready)
+            tryCompare(withShadow, "sceneryStatus", Image.Ready)
+            verify(withoutShadow.glassActive && withShadow.glassActive)
             saveFrame(adaptive, "adaptive-shadow")
         }
     }

@@ -127,7 +127,7 @@ Radii, widths, and offsets are in logical pixels.
 keeps the material fixed; `Glass.Edge`, `Glass.Vibrancy`, `Glass.EdgeShadow`,
 and `Glass.DarkenFill` adapt the rim, fill, or both rim and shadow.
 
-![The same glass digits on a bright background, without adaptation on the left and with an adaptive shadow on the right](docs/images/adaptive-shadow.webp)
+![Glass digits over matching bright seascapes, without adaptation on the left and with an adaptive shadow on the right](docs/images/adaptive-shadow.webp)
 
 ## Performance
 
